@@ -158,7 +158,7 @@ func (c *chain) getClient() (*starknet.Client, error) {
 		client, err = starknet.NewClient(node.ChainID, node.URL, node.APIKey, c.lggr, &timeout)
 		// if error, try another node
 		if err != nil {
-			c.lggr.Warnw("failed to create node", "name", node.Name, "starknet-url", node.URL, "err", err.Error())
+			c.lggr.Warnw("failed to create node", "name", node.Name, "err", err.Error())
 			continue
 		}
 		// if all checks passed, mark found and break loop
@@ -168,7 +168,7 @@ func (c *chain) getClient() (*starknet.Client, error) {
 	if client == nil {
 		return nil, errors.New("no node valid nodes available")
 	}
-	c.lggr.Debugw("Created client", "name", node.Name, "starknet-url", node.URL)
+	c.lggr.Debugw("Created client", "name", node.Name)
 	return client, nil
 }
 
