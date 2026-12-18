@@ -1,11 +1,11 @@
 # Languages
 nodejs 22.14.0
 yarn 3.5.1
-golang 1.23.3
+golang 1.27.5
 python 3.9.13
 
 # Tools
-mockery 2.53.0
+mockery 2.53.8
 golangci-lint 2.6.2
 actionlint 1.6.12
 shellcheck 0.8.0
