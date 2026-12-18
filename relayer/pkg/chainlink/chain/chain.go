@@ -61,7 +61,7 @@ var _ Chain = (*chain)(nil)
 
 type chain struct {
 	types.UnimplementedChainService
-	services.StateMachine
+	services.Service
 	id   string
 	cfg  *config.TOMLConfig
 	lggr logger.Logger
@@ -80,16 +80,18 @@ func NewChain(cfg *config.TOMLConfig, opts ChainOpts) (Chain, error) {
 }
 
 func newChain(id string, cfg *config.TOMLConfig, loopKs loop.Keystore, lggr logger.Logger, meter metric.Meter) (*chain, error) {
+	svc, eng := services.NewEngine("Chain", lggr)
 	lggr = logger.Named(lggr, "Chain")
 	lggr = logger.With(lggr, "starknetChainID", id)
 	ch := &chain{
-		id:   id,
-		cfg:  cfg,
-		lggr: lggr,
+		Service: svc,
+		id:      id,
+		cfg:     cfg,
+		lggr:    lggr,
 	}
 
 	var err error
-	ch.txm, err = txm.New(lggr, loopKs, cfg, ch.ChainID(), meter, ch.getClient, ch.getFeederClient)
+	ch.txm, err = eng.AddSubErr(txm.New(lggr, loopKs, cfg, ch.ChainID(), meter, ch.getClient, ch.getFeederClient))
 	if err != nil {
 		return nil, err
 	}
@@ -112,10 +114,6 @@ func (c *chain) GetChainInfo(ctx context.Context) (types.ChainInfo, error) {
 		NetworkName:     name,
 		NetworkNameFull: nameFull,
 	}, nil
-}
-
-func (c *chain) Name() string {
-	return c.lggr.Name()
 }
 
 func (c *chain) Config() config.Config {
@@ -170,24 +168,6 @@ func (c *chain) getClient() (*starknet.Client, error) {
 	}
 	c.lggr.Debugw("Created client", "name", node.Name)
 	return client, nil
-}
-
-func (c *chain) Start(ctx context.Context) error {
-	return c.StartOnce("Chain", func() error {
-		return c.txm.Start(ctx)
-	})
-}
-
-func (c *chain) Close() error {
-	return c.StopOnce("Chain", func() error {
-		return c.txm.Close()
-	})
-}
-
-func (c *chain) HealthReport() map[string]error {
-	report := map[string]error{c.Name(): c.Healthy()}
-	services.CopyHealth(report, c.txm.HealthReport())
-	return report
 }
 
 func (c *chain) ID() string {
