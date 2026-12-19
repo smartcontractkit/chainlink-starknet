@@ -3,7 +3,7 @@
   pkgs,
   scriptDir,
 }: let
-  go = pkgs.go_1_26;
+  go = pkgs.go_1_27;
 
   helm = pkgs.kubernetes-helm.overrideAttrs (_old: {
     doCheck = false;

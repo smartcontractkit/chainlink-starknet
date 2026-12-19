@@ -94,7 +94,7 @@ func (m *OCRv2TestState) setConfigDetailsWithGpp(ocrAddress string) error {
 		return err
 	}
 	var parsedConfig []byte
-	parsedConfig, err = json.Marshal(cfg)
+	parsedConfig, err = json.Marshal(cfg) //nolint:gosec // G117: the gauntlet API requires the full config, including the secret
 	if err != nil {
 		return err
 	}
@@ -108,7 +108,7 @@ func (m *OCRv2TestState) setConfigDetails(ocrAddress string) error {
 		return err
 	}
 	var parsedConfig []byte
-	parsedConfig, err = json.Marshal(cfg)
+	parsedConfig, err = json.Marshal(cfg) //nolint:gosec // G117: the gauntlet API requires the full config, including the secret
 	if err != nil {
 		return err
 	}

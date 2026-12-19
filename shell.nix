@@ -4,7 +4,7 @@
   lib,
   scriptDir,
 }: let
-  go = pkgs.go_1_26;
+  go = pkgs.go_1_27;
 
   helm = pkgs.kubernetes-helm.overrideAttrs (_old: {
     doCheck = false;
@@ -14,22 +14,36 @@
     stdenv = pkgs.clangStdenv;
   };
 
-  custom-golangci-lint = pkgs.buildGoModule rec {
-    pname = "golangci-lint";
-    version = "2.6.2";
-
-    inherit go;
-
-    src = pkgs.fetchFromGitHub {
-      owner = "golangci";
-      repo = "golangci-lint";
-      rev = "v${version}";
-      sha256 = "sha256-E/qubcF5AFgWicszZcGNBlRLYqk0ZpGilR1LNw7bO/c=";
-    };
-
-    vendorHash = "sha256-KuTACpyMqq3h2MXfJ3wuD+9Z803sXROLfxtZXCbX1RA=";
-    subPackages = ["cmd/golangci-lint"];
+  # nixpkgs' buildGoModule at this revision ignores the overridden go, so the
+  # linter built from source came out built with go1.26 and cannot read
+  # go1.27 packages. Use the official release binary instead.
+  golangciLintPlatforms = {
+    aarch64-darwin = "darwin-arm64";
+    x86_64-linux = "linux-amd64";
+    aarch64-linux = "linux-arm64";
   };
+  golangciLintHashes = {
+    darwin-arm64 = "sha256-0eQJSBqMqEbEvJfngetcsb1cIzU6Czl3ocvaGxtkR9U=";
+    linux-amd64 = "sha256-m3/mpr9jNLmN7PjYaxFBXqeImv2r3RlZ/c4jryqevOo=";
+    linux-arm64 = "sha256-tNjxcGizXuYGDML2mhb7SHQNcG+7qBZhwxhknBFKaZg=";
+  };
+  custom-golangci-lint = let
+    version = "2.15.0";
+    platform = golangciLintPlatforms.${pkgs.stdenv.hostPlatform.system};
+  in
+    pkgs.stdenvNoCC.mkDerivation {
+      pname = "golangci-lint";
+      inherit version;
+      src = pkgs.fetchurl {
+        url = "https://github.com/golangci/golangci-lint/releases/download/v${version}/golangci-lint-${version}-${platform}.tar.gz";
+        hash = golangciLintHashes.${platform};
+      };
+      dontStrip = true;
+      installPhase = ''
+        mkdir -p $out/bin
+        cp ./golangci-lint $out/bin/
+      '';
+    };
 in
   mkShell' {
     buildInputs = [

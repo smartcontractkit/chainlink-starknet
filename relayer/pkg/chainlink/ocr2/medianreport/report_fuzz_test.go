@@ -1,4 +1,4 @@
-//go:build go1.18
+//go:build go1.24
 
 package medianreport
 
@@ -21,7 +21,7 @@ func FuzzReportCodecMedianFromReport(f *testing.F) {
 	if now > math.MaxUint32 || now < 0 {
 		f.Fatalf("unix timestamp overflows uint32: %d", now)
 	}
-	ts := uint32(now)
+	ts := uint32(now) //nolint:gosec // G115: bounds checked above
 	report, err := cdc.BuildReport(ctx, []median.ParsedAttributedObservation{
 		{Timestamp: ts, Value: big.NewInt(10), JuelsPerFeeCoin: big.NewInt(100000), GasPriceSubunits: big.NewInt(100000)},
 		{Timestamp: ts, Value: big.NewInt(10), JuelsPerFeeCoin: big.NewInt(200000), GasPriceSubunits: big.NewInt(200000)},

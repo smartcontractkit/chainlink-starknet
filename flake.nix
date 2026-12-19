@@ -15,6 +15,44 @@
     ...
   }:
     flake-utils.lib.eachDefaultSystem (system: let
+      # This nixpkgs has no go_1_27, and go_1_26 cannot build modules that
+      # require go >= 1.27.5. Use the official 1.27.5 distribution until
+      # nixpkgs catches up.
+      goPlatforms = {
+        aarch64-darwin = "darwin-arm64";
+        x86_64-linux = "linux-amd64";
+        aarch64-linux = "linux-arm64";
+      };
+      goHashes = {
+        darwin-arm64 = "sha256-/D5CrSUzFso4C4x5ZQ5ZSaIHADUkC8uhQCBADu8Z0rA=";
+        linux-amd64 = "sha256-F0so6u2rBO+YvxTuctJBItFPZvzeYYx2Aoth2fiP/5E=";
+        linux-arm64 = "sha256-Zkbw/KQfiAkK7z67/CuTqAszwynxb4oUAwKAnuoOu9s=";
+      };
+      goOverlay = _final: prev: {
+        go_1_27 = let
+          platform = goPlatforms.${system};
+        in
+          prev.stdenvNoCC.mkDerivation {
+            pname = "go";
+            version = "1.27.5";
+            src = prev.fetchurl {
+              url = "https://go.dev/dl/go1.27.5.${platform}.tar.gz";
+              hash = goHashes.${platform};
+            };
+            dontStrip = true;
+            # Attributes buildGoModule reads from the go package.
+            CGO_ENABLED = 1;
+            installPhase = ''
+              runHook preInstall
+              mkdir -p $out/share
+              cp -r . $out/share/go
+              mkdir -p $out/bin
+              ln -s $out/share/go/bin/go $out/bin/go
+              ln -s $out/share/go/bin/gofmt $out/bin/gofmt
+              runHook postInstall
+            '';
+          };
+      };
       pkgs = import nixpkgs {
         inherit system;
         config = {
@@ -23,7 +61,7 @@
             "python3.11-ecdsa-0.19.2"
           ];
         };
-        overlays = [rust-overlay.overlays.default];
+        overlays = [rust-overlay.overlays.default goOverlay];
       };
       # Use interpolation, not toString. Newer Nix versions (for example 2.36) do
       # not copy the flake source to the store, and only interpolation forces the
