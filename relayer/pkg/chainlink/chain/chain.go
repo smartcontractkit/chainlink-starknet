@@ -13,6 +13,7 @@ import (
 	"go.opentelemetry.io/otel/metric"
 
 	"github.com/smartcontractkit/chainlink-common/pkg/chains"
+	commonconfig "github.com/smartcontractkit/chainlink-common/pkg/config"
 	"github.com/smartcontractkit/chainlink-common/pkg/logger"
 	"github.com/smartcontractkit/chainlink-common/pkg/loop"
 	"github.com/smartcontractkit/chainlink-common/pkg/services"
@@ -266,7 +267,12 @@ func nodeStatus(n *config.Node, id string) (types.NodeStatus, error) {
 	var s types.NodeStatus
 	s.ChainID = id
 	s.Name = *n.Name
-	b, err := toml.Marshal(n)
+	// Node status is reported to the node operator and must not expose
+	// credentials, so marshal only the non-secret fields instead of the node.
+	b, err := toml.Marshal(struct {
+		Name *string
+		URL  *commonconfig.URL
+	}{n.Name, n.URL})
 	if err != nil {
 		return types.NodeStatus{}, err
 	}
