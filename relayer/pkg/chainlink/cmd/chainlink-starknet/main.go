@@ -85,7 +85,9 @@ func (c *pluginRelayer) NewRelayer(ctx context.Context, config string, loopKs, c
 	c.Logger.Infow("Creating relayer", "chainID", chainID, "nodes", len(cfg.Nodes))
 	emitter := loop.NewPluginRelayerConfigEmitter(
 		c.Logger,
-		beholder.GetClient().Config.AuthPublicKeyHex,
+		// The loop server owns the beholder client but does not expose it yet;
+		// the plugin entrypoint has no caller to supply one.
+		beholder.GetClient().Config.AuthPublicKeyHex, //nolint:staticcheck // SA1019: see above
 		chainID,
 		rawNodes,
 	)
@@ -95,8 +97,10 @@ func (c *pluginRelayer) NewRelayer(ctx context.Context, config string, loopKs, c
 	}
 	c.SubService(emitter)
 
-	// Get beholder meter for injection into chain/txm
-	meter := beholder.GetMeter()
+	// Get beholder meter for injection into chain/txm. The loop server owns the
+	// client but does not expose it yet; the plugin entrypoint has no caller to
+	// supply one.
+	meter := beholder.GetMeter() //nolint:staticcheck // SA1019: see above
 
 	chain, err := starkchain.NewChain(&cfg, starkchain.ChainOpts{
 		Logger:   c.Logger,

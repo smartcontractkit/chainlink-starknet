@@ -14,9 +14,9 @@
     stdenv = pkgs.clangStdenv;
   };
 
-  # nixpkgs' buildGoModule at this revision ignores the overridden go, so the
-  # linter built from source came out built with go1.26 and cannot read
-  # go1.27 packages. Use the official release binary instead.
+  # This nixpkgs' buildGoModule builds with go1.26, and golangci-lint refuses to
+  # target the go1.27.5 modules when built with an older Go. Use the official
+  # 2.15.0 release binary (built with go1.27) instead.
   golangciLintPlatforms = {
     aarch64-darwin = "darwin-arm64";
     x86_64-linux = "linux-amd64";
