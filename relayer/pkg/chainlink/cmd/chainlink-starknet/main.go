@@ -25,7 +25,7 @@ func main() {
 	s := loop.MustNewStartedServer(loggerName)
 	defer s.Stop()
 
-	p := &pluginRelayer{Plugin: loop.Plugin{Logger: s.Logger}}
+	p := &pluginRelayer{Plugin: loop.Plugin{Logger: s.Logger}, beholderClient: s.BeholderClient()}
 	defer s.Logger.ErrorIfFn(p.Close, "Failed to close")
 
 	s.MustRegister(p)
@@ -51,6 +51,7 @@ func main() {
 
 type pluginRelayer struct {
 	loop.Plugin
+	beholderClient *beholder.Client
 }
 
 // NewRelayer implements the Loopp factory method used by the Loopp server to instantiate a starknet relayer
@@ -85,9 +86,8 @@ func (c *pluginRelayer) NewRelayer(ctx context.Context, config string, loopKs, c
 	c.Logger.Infow("Creating relayer", "chainID", chainID, "nodes", len(cfg.Nodes))
 	emitter := loop.NewPluginRelayerConfigEmitter(
 		c.Logger,
-		// The loop server owns the beholder client but does not expose it yet;
-		// the plugin entrypoint has no caller to supply one.
-		beholder.GetClient().Config.AuthPublicKeyHex, //nolint:staticcheck // SA1019: see above
+		// The loop server owns the beholder client.
+		c.beholderClient.Config.AuthPublicKeyHex,
 		chainID,
 		rawNodes,
 	)
@@ -97,10 +97,8 @@ func (c *pluginRelayer) NewRelayer(ctx context.Context, config string, loopKs, c
 	}
 	c.SubService(emitter)
 
-	// Get beholder meter for injection into chain/txm. The loop server owns the
-	// client but does not expose it yet; the plugin entrypoint has no caller to
-	// supply one.
-	meter := beholder.GetMeter() //nolint:staticcheck // SA1019: see above
+	// Get beholder meter for injection into chain/txm from the loop server's client.
+	meter := c.beholderClient.Meter
 
 	chain, err := starkchain.NewChain(&cfg, starkchain.ChainOpts{
 		Logger:   c.Logger,
