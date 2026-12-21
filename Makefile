@@ -132,7 +132,7 @@ format-go-fmt:
 
 .PHONY: gomods
 gomods: ## Install gomods
-	go install github.com/jmank88/gomods@v0.1.6
+	go install github.com/jmank88/gomods@v0.1.8
 
 .PHONY: gomodtidy
 gomodtidy: gomods
@@ -140,7 +140,8 @@ gomodtidy: gomods
 
 .PHONY: mockery
 mockery: $(mockery) ## Install mockery.
-	go install github.com/vektra/mockery/v2@v2.53.0
+	# install from a module (-C) so the repo's Go toolchain is used; the repo root is not a module
+	go -C relayer install github.com/vektra/mockery/v2@v2.53.8
 
 .PHONY: rm-mocked
 rm-mocked:
@@ -149,7 +150,7 @@ rm-mocked:
 
 .PHONY: modgraph
 modgraph: gomods
-	go install github.com/jmank88/modgraph@v0.1.1
+	go install github.com/jmank88/modgraph@v0.1.5
 	./scripts/modgraph.sh > go.md
 
 .PHONY: generate

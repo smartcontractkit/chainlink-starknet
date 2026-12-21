@@ -60,6 +60,10 @@ linters:
     govet:
       enable:
         - shadow
+      # Go 1.27 added the inline analyzer; it flags type aliases and calls in
+      # external packages (e.g. loop.Keystore) that we cannot inline here.
+      disable:
+        - inline
       settings:
         printf:
           funcs:

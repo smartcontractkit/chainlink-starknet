@@ -25,7 +25,7 @@ func TestBuildReportWithNegativeValues(t *testing.T) {
 	if now64 > math.MaxUint32 || now64 < 0 {
 		t.Fatalf("unix timestamp overflows uint32: %d", now64)
 	}
-	now := uint32(now64)
+	now := uint32(now64) //nolint:gosec // G115: bounds checked above
 
 	oo = append(oo, median.ParsedAttributedObservation{
 		Timestamp:        now,
@@ -75,7 +75,7 @@ func TestBuildReportNoObserversOverflow(t *testing.T) {
 	if now64 > math.MaxUint32 || now64 < 0 {
 		t.Fatalf("unix timestamp overflows uint32: %d", now64)
 	}
-	now := uint32(now64)
+	now := uint32(now64) //nolint:gosec // G115: bounds checked above
 
 	// test largest possible encoded observers byte array
 	for i := commontypes.OracleID(0); i < 30; i-- {
@@ -114,7 +114,7 @@ func TestBuildReport(t *testing.T) {
 	if now64 > math.MaxUint32 || now64 < 0 {
 		t.Fatalf("unix timestamp overflows uint32: %d", now64)
 	}
-	now := uint32(now64)
+	now := uint32(now64) //nolint:gosec // G115: bounds checked above
 
 	// 0x01 pad the first byte
 	observers[0] = uint8(1)

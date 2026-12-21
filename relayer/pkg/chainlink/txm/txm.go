@@ -56,7 +56,7 @@ type StarkTXM interface {
 }
 
 type starktxm struct {
-	starter utils.StartStopOnce
+	starter services.StateMachine
 	lggr    logger.Logger
 	done    sync.WaitGroup
 	stop    chan struct{}

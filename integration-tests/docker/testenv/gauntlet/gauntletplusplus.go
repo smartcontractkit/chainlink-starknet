@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	"github.com/testcontainers/testcontainers-go"
@@ -118,7 +118,7 @@ func gauntletPlusPlusInstallDir() (string, error) {
 	}
 
 	gauntletBin := filepath.Join(installDir, "bin", "gauntlet")
-	if _, err := os.Stat(gauntletBin); err != nil {
+	if _, err := os.Stat(gauntletBin); err != nil { //nolint:gosec // G703: path is the test runner's own install dir from its environment
 		return "", fmt.Errorf("GAUNTLET_PLUS_PLUS_DIR=%s missing bin/gauntlet: %w", installDir, err)
 	}
 
