@@ -60,11 +60,19 @@ func DecodeFelts(felts []*big.Int) ([]byte, error) {
 		return []byte{}, nil
 	}
 
+	if felts[0] == nil || !felts[0].IsUint64() {
+		return nil, errors.New("invalid: felt length must be a non-negative uint64")
+	}
+
 	data := []byte{}
 	buf := make([]byte, chunkSize)
 	length := felts[0].Uint64()
 
 	for _, felt := range felts[1:] {
+		if felt == nil || felt.Sign() < 0 {
+			return nil, errors.New("invalid: felt element must be a non-negative integer")
+		}
+
 		bytesLen := Min(chunkSize, length)
 		bytesBuffer := buf[:bytesLen]
 
